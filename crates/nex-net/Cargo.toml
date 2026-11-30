@@ -1,0 +1,8 @@
+[package]
+name = "nex-net"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+nex-core = { path = "../nex-core" }
+tokio.workspace = true

@@ -1,0 +1,12 @@
+[package]
+name = "nex-client"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+nex-core = { path = "../nex-core" }
+nex-codec = { path = "../nex-codec" }
+nex-net = { path = "../nex-net" }
+nex-input = { path = "../nex-input" }
+tokio.workspace = true
+tracing.workspace = true
