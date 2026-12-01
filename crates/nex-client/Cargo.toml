@@ -4,9 +4,10 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
-nex-core = { path = "../nex-core" }
+eframe = { version = "0.29", default-features = false, features = ["wgpu", "default_fonts"] }
 nex-codec = { path = "../nex-codec" }
-nex-net = { path = "../nex-net" }
+nex-core = { path = "../nex-core" }
 nex-input = { path = "../nex-input" }
+nex-net = { path = "../nex-net" }
 tokio.workspace = true
 tracing.workspace = true

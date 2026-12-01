@@ -4,5 +4,11 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
+bincode.workspace = true
+bytes.workspace = true
 nex-core = { path = "../nex-core" }
+quinn = "0.11"
+rcgen = "0.13"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
 tokio.workspace = true
+tracing.workspace = true

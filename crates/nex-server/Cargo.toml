@@ -5,5 +5,6 @@ edition.workspace = true
 
 [dependencies]
 nex-core = { path = "../nex-core" }
+bincode.workspace = true
 tokio.workspace = true
 tracing.workspace = true

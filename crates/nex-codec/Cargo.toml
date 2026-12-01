@@ -5,3 +5,5 @@ edition.workspace = true
 
 [dependencies]
 nex-core = { path = "../nex-core" }
+openh264 = "0.6"
+tracing.workspace = true
