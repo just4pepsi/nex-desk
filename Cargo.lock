@@ -1386,6 +1386,7 @@ name = "nex-client"
 version = "0.1.0"
 dependencies = [
  "eframe",
+ "nex-capture",
  "nex-codec",
  "nex-core",
  "nex-input",
@@ -1408,7 +1409,6 @@ name = "nex-core"
 version = "0.1.0"
 dependencies = [
  "bincode",
- "bytes",
  "serde",
  "thiserror 2.0.21",
 ]
@@ -1431,7 +1431,6 @@ name = "nex-input"
 version = "0.1.0"
 dependencies = [
  "nex-core",
- "tracing",
  "windows 0.58.0",
 ]
 

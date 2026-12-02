@@ -5,6 +5,5 @@ edition.workspace = true
 
 [dependencies]
 bincode.workspace = true
-bytes.workspace = true
 serde.workspace = true
 thiserror.workspace = true
