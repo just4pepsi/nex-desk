@@ -1,0 +1,15 @@
+[package]
+name = "nex-ffi"
+version.workspace = true
+edition.workspace = true
+description = "NexDesk 跨平台 FFI 接口层（供 Flutter / Android / Windows 调用）"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+nex-core = { path = "../nex-core" }
+nex-net = { path = "../nex-net" }
+serde = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }

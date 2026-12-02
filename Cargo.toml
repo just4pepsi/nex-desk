@@ -7,7 +7,7 @@ members = [
     "crates/nex-net",
     "crates/nex-input",
     "crates/nex-host",
-    "crates/nex-client",
+    "crates/nex-ffi",
     "crates/nex-server",
 ]
 

@@ -1,0 +1,3 @@
+rust_input: crate::lib
+rust_root: ../crates/nex-ffi
+dart_output: lib/src/rust
