@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'remote_view_page.dart';
 
 void main() {
   runApp(const NexDeskApp());
@@ -146,7 +147,18 @@ class _HomePageState extends State<HomePage> {
                         height: 46,
                         child: FilledButton(
                           onPressed: () {
-                            // TODO: 调用 nex-ffi connect_remote
+                            final targetId = _partnerIdController.text.trim();
+                            if (targetId.length != 9) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('请输入 9 位数字设备 ID')),
+                              );
+                              return;
+                            }
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => RemoteViewPage(targetDeviceId: targetId),
+                              ),
+                            );
                           },
                           child: const Text('发起远程控制'),
                         ),

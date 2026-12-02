@@ -15,7 +15,7 @@ RustDesk 在 GitHub 上的成功验证了 Rust 在远程桌面领域的工程可
 | **硬编与零拷贝** | `scrap` 通过 `hwcodec` / `vram` feature 接入硬件编码，减少显存回传 CPU | **默认强制 GPU 零拷贝管线**：DXGI `ID3D11Texture2D` 直接送入 NVENC/QSV/AMF 或 MediaFoundation 硬件编码器，规避 2K/4K 下的 CPU Readback 瓶颈。 |
 | **网络与穿透** | `rendezvous_mediator.rs` 对接自建信令/中继（`hbbs` + `hbbr`），UDP/TCP 打洞 + NaCl 端到端加密 | 采用 **`quinn` (QUIC) + UDP Datagram**：控制流走 QUIC Stream（无队头阻塞），音视频走不可靠 QUIC Datagram + FEC/关键帧请求，TLS 1.3 原生加密。 |
 | **系统权限与锁屏** | Windows Service（`NT AUTHORITY\SYSTEM`）+ `src/ipc.rs` 本地 IPC 与用户态 GUI 通信 | 沿用 **Service + Agent 进程分离架构**：SYSTEM 服务负责监控活动桌面 Session，拉起采集/注入进程，完整支持 **UAC 弹窗与锁屏界面**。 |
-| **客户端 UI** | Flutter（通过 FFI 调用 Rust 核心） | **纯 Rust 原生渲染（无 WebView、无 Dart FFI）**：采用 **`egui` (`eframe`) + `wgpu`** 或 **`iced` + `wgpu`**，视频帧直接在 GPU Shader 中做 NV12→RGB 转换并上屏。 |
+| **客户端 UI** | Flutter（通过 FFI 调用 Rust 核心） | **Flutter + `flutter_rust_bridge`（`app/` + `nex-ffi`）**：一套 Dart UI 代码覆盖 Windows / Android / macOS / iOS；视频帧通过 `Texture` / `SurfaceTexture` 零拷贝上屏。 |
 
 ---
 
@@ -78,12 +78,11 @@ flowchart TB
    * 双方在同一个本地 UDP Socket 上并发向对方候选地址发送打洞探测包；打洞成功后直接复用该 Socket 建立 QUIC 连接。
    * 若探测超时（如对称型 NAT），立即切换至 `nex-server` 的 Relay 端口进行加密数据转发。
 
-### 3.3 原生无 WebView 客户端（`nex-client`）
-不使用 Electron / Tauri WebView，保证客户端内存占用低（< 50MB）、无浏览器进程开销、渲染帧率与显示器刷新率同步：
-* **推荐 UI 栈**：**`eframe` (`egui`) + `wgpu`**（或 **`iced` + `wgpu`**）。
-  * **主界面 / 设备列表 / 设置页**：纯 Rust 即时模式（`egui`）或 Elm 架构（`iced`）绘制，响应快、单 exe 分发极简。
-  * **远程桌面视口**：直接复用同一个 `wgpu` Device，将解码后的 NV12/YUV420P 纹理通过自定义 **WGSL Fragment Shader** 在 GPU 内完成色彩空间转换与双线性/Lanczos 缩放，零 CPU 拷贝直接上屏。
-  * **游戏模式**：支持全屏独占/无边框、热键锁定鼠标（Raw Input + `ClipCursor` / 相对位移模式），直接发送 `dx / dy` 增量而非屏幕绝对坐标。
+### 3.3 跨平台客户端（`app/` + `nex-ffi`）
+采用 **Flutter + `flutter_rust_bridge`** 架构，一套 UI 代码覆盖 Windows、Android、macOS、iOS：
+* **UI 层（`app/`）**：Flutter Material 3 实现仿 UU 远程风格界面（本设备 9 位 ID、临时验证码、远控伙伴设备、触控/键鼠映射）。
+* **FFI 桥接层（`nex-ffi`）**：将 `nex-core` / `nex-net` 编译为桌面端动态库（`.dll` / `.dylib`）与移动端动态库（Android `.so` / iOS `.a`），通过 `flutter_rust_bridge` 暴露异步接口与状态流。
+* **低延迟视频渲染**：使用 Flutter `Texture` 组件，Android 端对接 `SurfaceTexture` + `MediaCodec` 硬件解码，Windows 端对接原生纹理共享，避免视频帧在 Dart 层来回拷贝。
 
 ### 3.4 Windows Service 与输入注入（`nex-host` + `nex-input`）
 * **为什么必须有 Windows Service**（参考 RustDesk `NT AUTHORITY\SYSTEM` 方案）：

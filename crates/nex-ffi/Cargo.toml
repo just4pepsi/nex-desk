@@ -8,8 +8,13 @@ description = "NexDesk 跨平台 FFI 接口层（供 Flutter / Android / Windows
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+bincode = { workspace = true }
+flutter_rust_bridge = "2"
 nex-core = { path = "../nex-core" }
-nex-net = { path = "../nex-net" }
 serde = { workspace = true }
 tokio = { workspace = true }
 tracing = { workspace = true }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+nex-capture = { path = "../nex-capture" }
+nex-input = { path = "../nex-input" }
