@@ -9,7 +9,7 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 bincode = { workspace = true }
-flutter_rust_bridge = "2"
+flutter_rust_bridge = "=2.13.0"
 nex-core = { path = "../nex-core" }
 serde = { workspace = true }
 tokio = { workspace = true }

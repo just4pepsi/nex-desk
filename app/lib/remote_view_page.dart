@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'src/rust/api.dart';
 
 /// 远程桌面画面渲染与键鼠控制页面
 class RemoteViewPage extends StatefulWidget {
@@ -27,10 +28,9 @@ class _RemoteViewPageState extends State<RemoteViewPage> {
   }
 
   Future<void> _pollFrame() async {
-    // TODO: 生成 FRB 绑定后调用：
-    // final frame = await takeLatestVideoFrame();
-    // if (frame == null) return;
-    // _decodeRgba(frame.rgba, frame.width, frame.height);
+    final frame = await takeLatestVideoFrame();
+    if (frame == null) return;
+    _decodeRgba(frame.rgba, frame.width, frame.height);
   }
 
   // ignore: unused_element
@@ -75,14 +75,18 @@ class _RemoteViewPageState extends State<RemoteViewPage> {
             onPointerHover: (e) {
               final xNorm = (e.localPosition.dx / constraints.maxWidth).clamp(0.0, 1.0);
               final yNorm = (e.localPosition.dy / constraints.maxHeight).clamp(0.0, 1.0);
-              // TODO: 调用 sendMouseMove(xNorm: xNorm, yNorm: yNorm)
-              debugPrint('move: $xNorm, $yNorm');
+              sendMouseMove(xNorm: xNorm, yNorm: yNorm);
+            },
+            onPointerMove: (e) {
+              final xNorm = (e.localPosition.dx / constraints.maxWidth).clamp(0.0, 1.0);
+              final yNorm = (e.localPosition.dy / constraints.maxHeight).clamp(0.0, 1.0);
+              sendMouseMove(xNorm: xNorm, yNorm: yNorm);
             },
             onPointerDown: (_) {
-              // TODO: 调用 sendMouseButton(button: 0, pressed: true)
+              sendMouseButton(button: 0, pressed: true);
             },
             onPointerUp: (_) {
-              // TODO: 调用 sendMouseButton(button: 0, pressed: false)
+              sendMouseButton(button: 0, pressed: false);
             },
             child: Center(
               child: _currentFrame == null
