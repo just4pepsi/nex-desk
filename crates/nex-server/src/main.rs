@@ -38,6 +38,14 @@ struct ServerState {
 
 #[tokio::main]
 async fn main() -> nex_core::Result<()> {
+    // 初始化日志订阅器（默认 info 级别，可通过 RUST_LOG 环境变量覆盖）
+    tracing_subscriber::fmt()
+        .with_env_filter(
+            tracing_subscriber::EnvFilter::try_from_default_env()
+                .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new("info")),
+        )
+        .init();
+
     let config = ServerConfig::default();
 
     let state = Arc::new(ServerState {
