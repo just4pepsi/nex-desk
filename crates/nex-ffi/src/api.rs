@@ -3,9 +3,7 @@
 //! 供 Flutter（Windows / Android / macOS / iOS）通过 `flutter_rust_bridge` 调用，
 //! 封装设备标识生成、信令注册、中继推流（Windows 被控端）与画面接收/键鼠控制（全平台控制端）。
 
-pub mod frb_generated;
-
-use nex_core::protocol::{ControlMessage, SignalingMessage};
+use nex_core::protocol::{ControlMessage, MouseButton, MouseEvent, SignalingMessage};
 use serde::{Deserialize, Serialize};
 use std::net::SocketAddr;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -140,18 +138,28 @@ pub fn take_latest_video_frame() -> Option<VideoFrame> {
 /// 发送鼠标移动事件（归一化坐标 0.0 ~ 1.0）
 pub fn send_mouse_move(x_norm: f32, y_norm: f32) {
     if let Some(tx) = control_tx_slot().lock().unwrap().as_ref() {
-        let _ = tx.send(ControlMessage::MouseMove {
-            x: (x_norm.clamp(0.0, 1.0) * 65535.0) as i32,
-            y: (y_norm.clamp(0.0, 1.0) * 65535.0) as i32,
-            relative: false,
-        });
+        let _ = tx.send(ControlMessage::Mouse(MouseEvent::MoveAbsolute {
+            x: x_norm.clamp(0.0, 1.0),
+            y: y_norm.clamp(0.0, 1.0),
+        }));
     }
 }
 
 /// 发送鼠标按键事件（button: 0=左键, 1=右键, 2=中键）
 pub fn send_mouse_button(button: u8, pressed: bool) {
+    let btn = match button {
+        0 => MouseButton::Left,
+        1 => MouseButton::Right,
+        2 => MouseButton::Middle,
+        _ => return,
+    };
+    let ev = if pressed {
+        MouseEvent::ButtonDown { button: btn }
+    } else {
+        MouseEvent::ButtonUp { button: btn }
+    };
     if let Some(tx) = control_tx_slot().lock().unwrap().as_ref() {
-        let _ = tx.send(ControlMessage::MouseButton { button, pressed });
+        let _ = tx.send(ControlMessage::Mouse(ev));
     }
 }
 
@@ -298,17 +306,27 @@ async fn run_host_relay(session_id: u64) -> Result<(), String> {
 
     // 接收控制端键鼠指令并注入
     tokio::spawn(async move {
-        let injector = nex_input::win_inject::WindowsInputInjector::new();
+        use nex_input::InputInjector;
+        let mut injector = nex_input::win_inject::WindowsInputInjector::new();
         while let Ok((msg_type, payload)) = read_relay_packet(&mut reader).await {
             if msg_type == 2 {
                 if let Ok(ctrl) = bincode::deserialize::<ControlMessage>(&payload) {
-                    let _ = injector.inject(&ctrl);
+                    match ctrl {
+                        ControlMessage::Mouse(ev) => {
+                            let _ = injector.inject_mouse(&ev);
+                        }
+                        ControlMessage::Key(ev) => {
+                            let _ = injector.inject_key(&ev);
+                        }
+                        _ => {}
+                    }
                 }
             }
         }
     });
 
     // 采集桌面并推流
+    use nex_capture::ScreenCapturer;
     let mut capturer = nex_capture::dxgi::DxgiCapturer::new(0).map_err(|e| e.to_string())?;
     loop {
         if let Ok(Some(frame)) = capturer.capture_frame(16) {
